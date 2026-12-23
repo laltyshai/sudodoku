@@ -1,0 +1,2 @@
+# Level files are checksummed: never let git change their line endings.
+assets/levels/* -text

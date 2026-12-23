@@ -1,0 +1,12 @@
+name: sudoku_core
+description: Sudoku rules and logic. Pure Dart, must never depend on Flutter.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0
