@@ -2,6 +2,9 @@
 library;
 
 export 'src/difficulty.dart';
+export 'src/game.dart';
+export 'src/game_save.dart';
+export 'src/game_state.dart';
 export 'src/generator.dart';
 export 'src/grader.dart';
 export 'src/grid.dart';
