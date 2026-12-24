@@ -1,17 +1,58 @@
-# sudodoku
+# Sudodoku
 
-A new Flutter project.
+An offline sudoku app with fixed, numbered levels, built with Flutter.
 
-## Getting Started
+- **No internet needed.** Levels and progress live on the device.
+- **Levels never change.** Level 137 is the same puzzle for everyone, forever. New levels are only ever added after the last one.
+- **No guessing.** Every puzzle has one solution and can be solved with logic.
 
-This project is a starting point for a Flutter application.
+## Status
 
-A few resources to get you started if this is your first Flutter project:
+The logic, saving, timer and streak work and are tested. The screens are not built yet, so running the app still shows Flutter's sample page. See the [roadmap](docs/roadmap.md).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Getting started
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+You need [Flutter](https://docs.flutter.dev/get-started/install) with Dart 3.14 or newer.
+
+```
+flutter pub get
+flutter run
+```
+
+Android is the main target. The web version cannot save progress yet, because the database needs extra setup there.
+
+## Tests
+
+The logic package and the app have separate tests:
+
+```
+cd packages/sudoku_core
+dart test
+```
+
+```
+flutter test
+```
+
+After changing the tables in `lib/data/database.dart`, regenerate the database code:
+
+```
+dart run build_runner build
+```
+
+## Project layout
+
+| Folder | Contents |
+|---|---|
+| `packages/sudoku_core/` | All sudoku rules and logic, in pure Dart |
+| `lib/data/` | The database |
+| `lib/controllers/` | The link between logic, saving and screens |
+| `docs/` | How it works and why |
+
+## Documentation
+
+- [Architecture](docs/architecture.md): the layers, and where new code belongs
+- [Game rules](docs/game-rules.md): mistakes, hints, undo, timer and streak
+- [Levels](docs/levels.md): how puzzles are made, graded and kept unchanged
+- [Saved data](docs/saved-data.md): the database and the saved-game format
+- [Roadmap](docs/roadmap.md): what is done and what comes next
