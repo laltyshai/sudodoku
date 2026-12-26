@@ -8,7 +8,7 @@ An offline sudoku app with fixed, numbered levels, built with Flutter.
 
 ## Status
 
-The logic, saving, timer and streak work and are tested. The screens are not built yet, so running the app still shows Flutter's sample page. See the [roadmap](docs/roadmap.md).
+The app is playable with 40 draft levels, 10 of each difficulty. The real 2000 levels come later, so progress made now will not carry over. See the [roadmap](docs/roadmap.md).
 
 ## Getting started
 
@@ -47,6 +47,9 @@ dart run build_runner build
 | `packages/sudoku_core/` | All sudoku rules and logic, in pure Dart |
 | `lib/data/` | The database |
 | `lib/controllers/` | The link between logic, saving and screens |
+| `lib/ui/` | Screens, widgets and theme |
+| `assets/` | The levels |
+| `tool/` | Commands for development |
 | `docs/` | How it works and why |
 
 ## Documentation

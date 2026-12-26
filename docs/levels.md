@@ -2,7 +2,15 @@
 
 ## Status
 
-The solver, grader and generator exist. The level files and the command that writes them are planned for step 6 of the [roadmap](roadmap.md), so parts marked *planned* below do not exist yet.
+The app currently uses 40 draft levels from `assets/draft_levels.txt`, written by `dart run tool/generate_draft_levels.dart`. They are for trying things out and may change.
+
+The real level files and the command that writes them are planned for step 6 of the [roadmap](roadmap.md), so parts marked *planned* below do not exist yet.
+
+In development builds, **Settings > Unlock all levels** opens every level, so that each difficulty can be tried.
+
+## File format
+
+One level per line: number, difficulty, the 81 clues (`0` for empty) and the 81 solution digits, separated by spaces.
 
 ## Why levels ship as files (planned)
 

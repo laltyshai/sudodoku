@@ -7,12 +7,15 @@ Progress is kept in an SQLite database in the app's private folder, using [drift
 | `level_results` | Level won or lost at least once | Wins, losses, best time, time of first win |
 | `saved_games` | Unfinished level | The game as one line of text |
 | `win_days` | Local date with a win | `yyyy-MM-dd` |
+| `settings` | Changed preference | Name and value |
 
 ## When it saves
 
 - After every move, and when pausing or leaving the app.
 - Every 10 seconds while playing. If the app is killed, every completed save is kept and at most about 10 seconds of time are lost.
 - A win or loss updates the result, the streak day and the unfinished game together, or not at all.
+
+A level that was only opened for a moment, without any move, is not saved.
 
 A damaged saved game is ignored, and its level starts afresh.
 

@@ -5,8 +5,8 @@
 | 1. Project, solver, grader, generator | Done |
 | 2. Game logic | Done |
 | 3. Database, timer, streak | Done |
-| 4. Simple screens: levels, game, results, stats, settings | Next |
-| 5. CSV export and import | Planned |
+| 4. Simple screens: levels, game, results, stats, settings | Done, not yet tried on a phone |
+| 5. CSV export and import | Next |
 | 6. Freeze levels 1-2000 after trying samples | Planned |
 | 7. Android release | Planned |
 
