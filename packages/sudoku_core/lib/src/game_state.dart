@@ -112,6 +112,15 @@ class GameState {
   bool get canUndo => isPlaying && undoStack.isNotEmpty;
   bool get canRedo => isPlaying && redoStack.isNotEmpty;
 
+  /// Whether nothing has been done yet, apart from time passing.
+  bool get isUntouched =>
+      undoStack.isEmpty &&
+      redoStack.isEmpty &&
+      mistakes == 0 &&
+      hintsUsed == 0 &&
+      Grid(digits) == givens &&
+      notes.every((mask) => mask == 0);
+
   bool isGiven(int cell) => givens[cell] != 0;
 
   /// Correct cells, clues included, are locked against changes.

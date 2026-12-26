@@ -1,15 +1,18 @@
+import 'difficulty.dart';
 import 'grid.dart';
 
 /// One numbered level.
 class Level {
   const Level({
     required this.number,
+    required this.difficulty,
     required this.givens,
     required this.solution,
   });
 
   /// Counts from 1.
   final int number;
+  final Difficulty difficulty;
   final Grid givens;
   final Grid solution;
 }
