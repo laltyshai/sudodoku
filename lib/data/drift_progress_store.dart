@@ -83,6 +83,20 @@ class DriftProgressStore implements ProgressStore {
   }
 
   @override
+  Future<Set<int>> loadSavedLevels() async {
+    final level = _db.savedGames.level;
+    final query = _db.selectOnly(_db.savedGames)..addColumns([level]);
+    return {for (final row in await query.get()) row.read(level)!};
+  }
+
+  @override
+  Future<void> clear() => _db.transaction(() async {
+    await _db.delete(_db.savedGames).go();
+    await _db.delete(_db.levelResults).go();
+    await _db.delete(_db.winDays).go();
+  });
+
+  @override
   Future<Map<int, LevelResult>> loadResults() async => {
     for (final row in await _db.select(_db.levelResults).get())
       row.level: _toResult(row),

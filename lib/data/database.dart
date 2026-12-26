@@ -34,9 +34,18 @@ class WinDays extends Table {
   Set<Column> get primaryKey => {day};
 }
 
+/// The player's preferences.
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 /// After the first release, every change to the tables needs a higher
 /// [schemaVersion] and a migration, or players lose their progress.
-@DriftDatabase(tables: [LevelResults, SavedGames, WinDays])
+@DriftDatabase(tables: [LevelResults, SavedGames, WinDays, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 

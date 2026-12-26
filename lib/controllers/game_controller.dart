@@ -139,6 +139,8 @@ class GameController extends ChangeNotifier {
   }
 
   void _save() {
+    // A quick look at a level does not make it an unfinished game.
+    if (state.isUntouched && state.elapsed < timeSaveInterval) return;
     _unsavedTime = Duration.zero;
     final current = state;
     _write(() => _store.saveGame(level, current));
