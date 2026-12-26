@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sudodoku/data/database.dart';
 import 'package:sudodoku/data/drift_progress_store.dart';
+import 'package:sudodoku/data/settings_store.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
 import '../test_level.dart';
@@ -116,6 +117,32 @@ void main() {
     expect(await store.loadResults(), isEmpty);
     expect(await store.loadGame(testLevel), isNotNull);
   });
+
+  test('lists unfinished levels, and clearing removes all progress', () async {
+    await store.finishGame(
+      testLevel,
+      wonIn(const Duration(minutes: 5)),
+      at: DateTime(2026, 12, 23),
+    );
+    await store.saveGame(testLevel, newGame().state);
+    expect(await store.loadSavedLevels(), {testLevel.number});
+    await store.clear();
+    expect(await store.loadSavedLevels(), isEmpty);
+    expect(await store.loadResults(), isEmpty);
+    expect(await store.loadWinDays(), isEmpty);
+  });
+
+  test(
+    'settings keep their latest value, also when clearing progress',
+    () async {
+      final settings = DriftSettingsStore(db);
+      expect(await settings.loadSettings(), isEmpty);
+      await settings.saveSetting('theme', 'light');
+      await settings.saveSetting('theme', 'dark');
+      await store.clear();
+      expect(await settings.loadSettings(), {'theme': 'dark'});
+    },
+  );
 
   test('progress survives closing and reopening the file', () async {
     final folder = await Directory.systemTemp.createTemp('sudodoku_test');

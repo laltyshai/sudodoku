@@ -2,55 +2,10 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sudodoku/controllers/game_controller.dart';
-import 'package:sudodoku/data/progress_store.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
+import '../memory_store.dart';
 import '../test_level.dart';
-
-/// Keeps everything in memory, as text like the real store.
-class MemoryStore implements ProgressStore {
-  final games = <int, String>{};
-  final finished = <(GameStatus, Duration, DateTime)>[];
-  var saves = 0;
-  var failing = false;
-
-  @override
-  Future<GameState?> loadGame(Level level) async =>
-      switch (games[level.number]) {
-        final text? => decodeGame(
-          text,
-          givens: level.givens,
-          solution: level.solution,
-        ),
-        null => null,
-      };
-
-  @override
-  Future<void> saveGame(Level level, GameState state) async {
-    if (failing) throw StateError('disk full');
-    saves++;
-    games[level.number] = encodeGame(state);
-  }
-
-  @override
-  Future<void> deleteGame(Level level) async => games.remove(level.number);
-
-  @override
-  Future<void> finishGame(
-    Level level,
-    GameState state, {
-    required DateTime at,
-  }) async {
-    finished.add((state.status, state.elapsed, at));
-    games.remove(level.number);
-  }
-
-  @override
-  Future<Map<int, LevelResult>> loadResults() async => {};
-
-  @override
-  Future<Set<Day>> loadWinDays() async => {};
-}
 
 const second = Duration(seconds: 1);
 
@@ -146,7 +101,10 @@ void main() {
   });
 
   test('disposing saves the last seconds', () {
-    withController((async, controller) => async.elapse(second * 4));
+    withController((async, controller) {
+      controller.enterDigit(2, 4);
+      async.elapse(second * 4);
+    });
     expect(store.games[testLevel.number], contains('|4000|'));
   });
 
@@ -154,9 +112,17 @@ void main() {
     withController((async, controller) {
       expect(controller.undo(), isFalse);
       expect(controller.enterDigit(0, 1), isFalse);
-      async.flushMicrotasks();
-      expect(store.saves, 0);
+      async.elapse(second * 9);
+      controller
+        ..pause()
+        ..resume();
     });
+    expect(store.saves, 0);
+  });
+
+  test('time spent studying a level is saved even without a move', () {
+    withController((async, controller) => async.elapse(second * 12));
+    expect(store.games[testLevel.number], contains('|12000|'));
   });
 
   test('a win counts for the day it happens, across midnight', () {

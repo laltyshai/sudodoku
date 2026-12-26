@@ -3,6 +3,7 @@ import 'package:sudoku_core/sudoku_core.dart';
 /// The widely published example puzzle. Cell 2 must be 4 and cell 3 must be 6.
 final testLevel = Level(
   number: 7,
+  difficulty: Difficulty.easy,
   givens: Grid.parse(
     '530070000600195000098000060800060003400803001'
     '700020006060000280000419005000080079',

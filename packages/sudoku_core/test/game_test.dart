@@ -320,6 +320,21 @@ void main() {
     );
   });
 
+  test('is untouched until the first action, even if that is undone', () {
+    final game = newGame()..addTime(const Duration(minutes: 1));
+    expect(game.state.isUntouched, isTrue);
+    game
+      ..toggleNote(2, 1)
+      ..undo();
+    expect(game.state.isUntouched, isFalse);
+    final loaded = decodeGame(
+      encodeGame((newGame()..enterDigit(2, 4)).state, includeHistory: false),
+      givens: classic,
+      solution: solution,
+    );
+    expect(loaded.isUntouched, isFalse);
+  });
+
   test('earlier states never change', () {
     final game = newGame();
     final before = game.state;
