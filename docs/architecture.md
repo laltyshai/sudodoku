@@ -11,7 +11,7 @@ screens  ->  controllers  ->  sudoku_core
 
 | Layer | Folder | Job | Must not |
 |---|---|---|---|
-| Logic | `packages/sudoku_core/` | Rules, solver, grader, generator, streak, saved-game format | Use Flutter, files or the system clock |
+| Logic | `packages/sudoku_core/` | Rules, solver, grader, generator, streak, saved-game and CSV formats | Use Flutter, files or the system clock |
 | Data | `lib/data/` | Store and load progress | Decide any game rule |
 | Controllers | `lib/controllers/` | Measure time, save after each change, tell screens to redraw | Contain widgets |
 | Screens | `lib/ui/` | Draw the state and pass on taps | Contain rules or database code |
@@ -25,6 +25,8 @@ screens  ->  controllers  ->  sudoku_core
 - **`GameController`** runs one level for a screen. It wraps a `Game`, runs the clock and saves.
 - **`ProgressController`** holds the results of all levels, for the level list and statistics.
 - **`SettingsController`** holds the player's preferences.
+- **`TransferController`** exports, imports and backs up progress. `Progress` in `sudoku_core` holds what is moved and knows how to merge.
+- **`FileDialogs`** and **`BackupStore`** are the interfaces to the system's file dialogs and the backup file.
 - **`ProgressStore`** is the interface to saved progress. `DriftProgressStore` implements it with SQLite.
 - **`Streak`** is worked out from the days with a win, and is never stored.
 

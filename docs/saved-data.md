@@ -40,9 +40,38 @@ Each changed cell in a move takes eight characters: cell number (2), old digit, 
 
 `decodeGame` rejects damaged text, games from another level and games the rules could not have produced.
 
+## Progress file (CSV)
+
+**Settings > Export progress** writes one CSV file with everything except settings and undo steps:
+
+```
+sudodoku,1,draft
+type,level,wins,losses,best_time_ms,first_won_at,day,game
+result,1,2,0,245000,2026-12-23T18:59:59.123Z,,
+day,,,,,,2026-12-23,
+game,2,,,,,,v1|...
+end,,,,,,,
+```
+
+- The first row holds the file version and the level set. A file for another level set is refused, because its level numbers mean other puzzles.
+- The `end` row shows that the file is complete.
+- Files saved again by a spreadsheet still work: `;` instead of `,`, quotes, and dates such as `23.12.2026` are accepted.
+
+Import checks the whole file first and names the line of any mistake. Then it shows what is in the file and on the device, and the player chooses:
+
+| | Merge | Replace |
+|---|---|---|
+| Wins and losses | The higher number of the two, so importing twice counts nothing twice | From the file |
+| Best time, first win | The faster, the earlier | From the file |
+| Win days | All of both | From the file |
+| Unfinished games | The one on the device. One from the file is added only if the device has not finished more attempts on that level | From the file |
+
+Before changing anything, import saves the current progress to `backup-before-import.csv` in the app's private folder. If that fails, there is no import. **Restore backup** swaps the backup and the current progress. Only one backup is kept, and it is lost when the app is uninstalled.
+
 ## Changing things safely
 
 Once the app is released:
 
 - **Tables:** raise `schemaVersion` in `database.dart` and add a migration.
+- **Progress file:** raise its version in `progress_file.dart`, and keep reading version 1.
 - **Saved-game format:** use a new version such as `v2`, and keep reading `v1`.

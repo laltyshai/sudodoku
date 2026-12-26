@@ -4,6 +4,7 @@ An offline sudoku app with fixed, numbered levels, built with Flutter.
 
 - **No internet needed.** Levels and progress live on the device.
 - **Levels never change.** Level 137 is the same puzzle for everyone, forever. New levels are only ever added after the last one.
+- **Your progress is yours.** Export it to a CSV file and import it on another device.
 - **No guessing.** Every puzzle has one solution and can be solved with logic.
 
 ## Status
@@ -45,7 +46,7 @@ dart run build_runner build
 | Folder | Contents |
 |---|---|
 | `packages/sudoku_core/` | All sudoku rules and logic, in pure Dart |
-| `lib/data/` | The database |
+| `lib/data/` | The database and files |
 | `lib/controllers/` | The link between logic, saving and screens |
 | `lib/ui/` | Screens, widgets and theme |
 | `assets/` | The levels |
