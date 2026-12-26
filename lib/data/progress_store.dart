@@ -14,8 +14,14 @@ abstract interface class ProgressStore {
   /// or nothing. A win counts for the date that [at] shows.
   Future<void> finishGame(Level level, GameState state, {required DateTime at});
 
+  /// The levels with an unfinished game.
+  Future<Set<int>> loadSavedLevels();
+
   /// Results by level number, for levels that were won or lost.
   Future<Map<int, LevelResult>> loadResults();
 
   Future<Set<Day>> loadWinDays();
+
+  /// Permanently removes all results, unfinished games and win days.
+  Future<void> clear();
 }
