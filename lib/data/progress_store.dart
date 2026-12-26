@@ -22,6 +22,12 @@ abstract interface class ProgressStore {
 
   Future<Set<Day>> loadWinDays();
 
+  /// All progress on [levels] at once, for an export.
+  Future<Progress> loadProgress(List<Level> levels);
+
+  /// Puts [progress] in place of everything that is stored, all or nothing.
+  Future<void> replaceProgress(Progress progress);
+
   /// Permanently removes all results, unfinished games and win days.
   Future<void> clear();
 }

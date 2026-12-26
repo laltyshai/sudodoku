@@ -14,7 +14,10 @@ class DriftProgressStore implements ProgressStore {
     final row = await (_db.select(
       _db.savedGames,
     )..where((t) => t.level.equals(level.number))).getSingleOrNull();
-    if (row == null) return null;
+    return row == null ? null : _toGame(row, level);
+  }
+
+  static GameState? _toGame(SavedGame row, Level level) {
     try {
       return decodeGame(
         row.data,
@@ -62,15 +65,7 @@ class DriftProgressStore implements ProgressStore {
           : before.afterLoss();
       await _db
           .into(_db.levelResults)
-          .insertOnConflictUpdate(
-            LevelResultsCompanion.insert(
-              level: Value(level.number),
-              wins: after.wins,
-              losses: after.losses,
-              bestTimeMs: Value(after.bestTime?.inMilliseconds),
-              firstWonAtMs: Value(after.firstWonAt?.millisecondsSinceEpoch),
-            ),
-          );
+          .insertOnConflictUpdate(_toRow(level.number, after));
       if (won) {
         await _db
             .into(_db.winDays)
@@ -90,6 +85,46 @@ class DriftProgressStore implements ProgressStore {
   }
 
   @override
+  Future<Progress> loadProgress(List<Level> levels) =>
+      _db.transaction(() async {
+        final byNumber = {for (final level in levels) level.number: level};
+        final games = <int, GameState>{};
+        for (final row in await _db.select(_db.savedGames).get()) {
+          final level = byNumber[row.level];
+          final game = level == null ? null : _toGame(row, level);
+          if (game != null) games[row.level] = game;
+        }
+        return Progress(
+          results: await loadResults(),
+          winDays: await loadWinDays(),
+          games: games,
+        );
+      });
+
+  @override
+  Future<void> replaceProgress(Progress progress) => _db.transaction(() async {
+    await clear();
+    await _db.batch((batch) {
+      batch
+        ..insertAll(_db.levelResults, [
+          for (final MapEntry(:key, :value) in progress.results.entries)
+            _toRow(key, value),
+        ])
+        ..insertAll(_db.winDays, [
+          for (final day in progress.winDays)
+            WinDaysCompanion.insert(day: '$day'),
+        ])
+        ..insertAll(_db.savedGames, [
+          for (final MapEntry(:key, :value) in progress.games.entries)
+            SavedGamesCompanion.insert(
+              level: Value(key),
+              data: encodeGame(value),
+            ),
+        ]);
+    });
+  });
+
+  @override
   Future<void> clear() => _db.transaction(() async {
     await _db.delete(_db.savedGames).go();
     await _db.delete(_db.levelResults).go();
@@ -106,6 +141,15 @@ class DriftProgressStore implements ProgressStore {
   Future<Set<Day>> loadWinDays() async => {
     for (final row in await _db.select(_db.winDays).get()) Day.parse(row.day),
   };
+
+  static LevelResultsCompanion _toRow(int level, LevelResult result) =>
+      LevelResultsCompanion.insert(
+        level: Value(level),
+        wins: result.wins,
+        losses: result.losses,
+        bestTimeMs: Value(result.bestTime?.inMilliseconds),
+        firstWonAtMs: Value(result.firstWonAt?.millisecondsSinceEpoch),
+      );
 
   static LevelResult _toResult(LevelResultRow row) => LevelResult(
     wins: row.wins,

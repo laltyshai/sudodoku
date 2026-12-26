@@ -9,7 +9,11 @@ String formatTime(Duration time) {
       : '${time.inMinutes}:$seconds';
 }
 
-String formatDays(int days) => days == 1 ? '1 day' : '$days days';
+/// `1 level` or `5 levels`.
+String formatCount(int count, String noun) =>
+    count == 1 ? '1 $noun' : '$count ${noun}s';
+
+String formatDays(int days) => formatCount(days, 'day');
 
 extension DifficultyLabel on Difficulty {
   String get label => switch (this) {

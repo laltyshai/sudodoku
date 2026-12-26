@@ -3,6 +3,7 @@ import 'package:sudoku_core/sudoku_core.dart' hide isUnlocked;
 
 import '../../controllers/progress_controller.dart';
 import '../../controllers/settings_controller.dart';
+import '../../controllers/transfer_controller.dart';
 import '../../data/progress_store.dart';
 import '../format.dart';
 import 'game_screen.dart';
@@ -15,11 +16,13 @@ class LevelsScreen extends StatelessWidget {
     required this.store,
     required this.progress,
     required this.settings,
+    required this.transfer,
   });
 
   final ProgressStore store;
   final ProgressController progress;
   final SettingsController settings;
+  final TransferController transfer;
 
   void _push(BuildContext context, Widget screen) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
@@ -48,7 +51,11 @@ class LevelsScreen extends StatelessWidget {
           tooltip: 'Settings',
           onPressed: () => _push(
             context,
-            SettingsScreen(settings: settings, progress: progress),
+            SettingsScreen(
+              settings: settings,
+              progress: progress,
+              transfer: transfer,
+            ),
           ),
           icon: const Icon(Icons.settings_outlined),
         ),

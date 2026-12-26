@@ -3,16 +3,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/progress_controller.dart';
 import '../../controllers/settings_controller.dart';
+import '../../controllers/transfer_controller.dart';
 import '../widgets/confirm.dart';
+import '../widgets/transfer_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.settings,
+    required this.transfer,
     required this.progress,
   });
 
   final SettingsController settings;
+  final TransferController transfer;
   final ProgressController progress;
 
   Future<void> _reset(BuildContext context) async {
@@ -70,6 +74,8 @@ class SettingsScreen extends StatelessWidget {
               value: settings.unlockAll,
               onChanged: (value) => settings.unlockAll = value,
             ),
+          const Divider(),
+          TransferSection(transfer: transfer),
           const Divider(),
           ListTile(
             title: const Text('Delete all progress'),
