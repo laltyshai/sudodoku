@@ -13,6 +13,8 @@ export 'src/grid.dart';
 export 'src/level.dart';
 export 'src/level_file.dart';
 export 'src/level_result.dart';
+export 'src/progress.dart';
+export 'src/progress_file.dart';
 export 'src/solver.dart';
 export 'src/stable_random.dart';
 export 'src/streak.dart';

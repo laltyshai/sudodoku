@@ -60,6 +60,26 @@ class MemoryStore implements ProgressStore, SettingsStore {
   Future<Set<Day>> loadWinDays() async => Set.of(winDays);
 
   @override
+  Future<Progress> loadProgress(List<Level> levels) async => Progress(
+    results: Map.of(results),
+    winDays: Set.of(winDays),
+    games: {
+      for (final level in levels)
+        if (games.containsKey(level.number))
+          level.number: (await loadGame(level))!,
+    },
+  );
+
+  @override
+  Future<void> replaceProgress(Progress progress) async {
+    if (failing) throw StateError('disk full');
+    await clear();
+    results.addAll(progress.results);
+    winDays.addAll(progress.winDays);
+    progress.games.forEach((level, game) => games[level] = encodeGame(game));
+  }
+
+  @override
   Future<void> clear() async {
     games.clear();
     results.clear();

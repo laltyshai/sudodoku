@@ -144,6 +144,58 @@ void main() {
     },
   );
 
+  test('replaces all progress with what was loaded, undo included', () async {
+    final at = DateTime(2026, 12, 23, 18, 30, 5, 123);
+    await store.finishGame(
+      testLevel,
+      wonIn(const Duration(minutes: 5)),
+      at: at,
+    );
+    await store.finishGame(testLevel, lost(), at: at);
+    final game = newGame()..enterDigit(2, 1);
+    await store.saveGame(testLevel, game.state);
+    final before = await store.loadProgress([testLevel]);
+    final text = encodeProgress(before, levelSet: 'test');
+    expect((before.completedLevels, before.games.length), (1, 1));
+
+    await store.replaceProgress(const Progress());
+    expect((await store.loadProgress([testLevel])).isEmpty, isTrue);
+    await store.replaceProgress(before);
+    await store.replaceProgress(before);
+    final after = await store.loadProgress([testLevel]);
+    expect(encodeProgress(after, levelSet: 'test'), text);
+    expect(after.games[testLevel.number]!.canUndo, isTrue);
+  });
+
+  test('a failed replacement keeps the old progress', () async {
+    await store.finishGame(testLevel, lost(), at: DateTime(2026, 12, 23));
+    await store.saveGame(testLevel, newGame().state);
+    // Refuses the last of the three tables to be written.
+    await db.customStatement(
+      'CREATE TRIGGER refuse BEFORE INSERT ON saved_games '
+      "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    );
+    await expectLater(
+      store.replaceProgress(
+        Progress(
+          winDays: {Day.parse('2026-12-24')},
+          games: {testLevel.number: newGame().state},
+        ),
+      ),
+      throwsA(anything),
+    );
+    final progress = await store.loadProgress([testLevel]);
+    expect((progress.results.length, progress.games.length), (1, 1));
+    expect(progress.winDays, isEmpty);
+  });
+
+  test('an export leaves out damaged games and unknown levels', () async {
+    await store.saveGame(testLevel, newGame().state);
+    expect((await store.loadProgress([])).games, isEmpty);
+    await db.customStatement("UPDATE saved_games SET data = 'v1|oops'");
+    expect((await store.loadProgress([testLevel])).games, isEmpty);
+  });
+
   test('progress survives closing and reopening the file', () async {
     final folder = await Directory.systemTemp.createTemp('sudodoku_test');
     addTearDown(() => folder.delete(recursive: true));

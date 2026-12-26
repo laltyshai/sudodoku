@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudodoku/controllers/progress_controller.dart';
 import 'package:sudodoku/controllers/settings_controller.dart';
+import 'package:sudodoku/controllers/transfer_controller.dart';
 import 'package:sudodoku/data/level_loader.dart';
 import 'package:sudodoku/ui/app.dart';
 import 'package:sudoku_core/sudoku_core.dart' hide isUnlocked;
 
+import '../memory_files.dart';
 import '../memory_store.dart';
 
 late List<Level> levels;
@@ -16,6 +18,7 @@ Future<void> loadTestLevels() async => levels = await loadLevels(rootBundle);
 Future<void> startApp(
   WidgetTester tester,
   MemoryStore store, {
+  MemoryFiles? files,
   Size size = const Size(390, 844),
 }) async {
   tester.view
@@ -24,11 +27,19 @@ Future<void> startApp(
   addTearDown(tester.view.reset);
   final progress = await ProgressController.load(levels, store);
   addTearDown(progress.dispose);
+  files ??= MemoryFiles();
   await tester.pumpWidget(
     SudodokuApp(
       key: UniqueKey(),
       store: store,
       progress: progress,
+      transfer: TransferController(
+        store: store,
+        progress: progress,
+        files: files,
+        backups: files,
+        levelSet: levelSet,
+      ),
       settings: await SettingsController.load(store),
     ),
   );

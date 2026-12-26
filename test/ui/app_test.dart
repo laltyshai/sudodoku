@@ -1,8 +1,10 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sudodoku/data/level_loader.dart';
 import 'package:sudoku_core/sudoku_core.dart' hide isUnlocked;
 
+import '../memory_files.dart';
 import '../memory_store.dart';
 import 'app_harness.dart';
 
@@ -203,10 +205,18 @@ void main() {
     testWidgets('fits on a $name', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await startApp(tester, store, size: size);
+      final files = MemoryFiles()
+        ..chosen = encodeProgress(const Progress(), levelSet: levelSet);
+      await startApp(tester, store, files: files, size: size);
       await tester.tapOn(find.byTooltip('Statistics'));
       await tester.tapOn(find.byType(BackButton));
       await tester.tapOn(find.byTooltip('Settings'));
+      await tester.scrollUntilVisible(find.text('Import progress'), 100);
+      await tester.ensureVisible(find.text('Import progress'));
+      await tester.pumpAndSettle();
+      await tester.pressText('Import progress');
+      expect(find.text('Import progress?'), findsOneWidget);
+      await tester.pressText('Cancel');
       await tester.tapOn(find.byType(BackButton));
       await tester.pressText('Play level 1');
       final board = tester.getSize(find.byKey(const ValueKey('cell-0')));

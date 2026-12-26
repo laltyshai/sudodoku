@@ -6,11 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudodoku/controllers/progress_controller.dart';
 import 'package:sudodoku/controllers/settings_controller.dart';
+import 'package:sudodoku/controllers/transfer_controller.dart';
+import 'package:sudodoku/data/backup_store.dart';
 import 'package:sudodoku/data/database.dart';
 import 'package:sudodoku/data/drift_progress_store.dart';
+import 'package:sudodoku/data/level_loader.dart';
 import 'package:sudodoku/data/settings_store.dart';
 import 'package:sudodoku/ui/app.dart';
 
+import '../memory_files.dart';
 import 'app_harness.dart';
 
 /// Plays on a database file, set up the same way as in `main`.
@@ -27,10 +31,15 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    final files = MemoryFiles();
+
     /// Starts the app, uses it with [use] and closes it again.
-    Future<void> session(Future<void> Function() use) async {
+    Future<void> session(
+      Future<void> Function() use, {
+      String device = 'progress',
+    }) async {
       final database = AppDatabase(
-        NativeDatabase(File('${folder.path}/progress.sqlite')),
+        NativeDatabase(File('${folder.path}/$device.sqlite')),
       );
       final store = DriftProgressStore(database);
       final progress = await ProgressController.load(levels, store);
@@ -39,6 +48,13 @@ void main() {
           key: UniqueKey(),
           store: store,
           progress: progress,
+          transfer: TransferController(
+            store: store,
+            progress: progress,
+            files: files,
+            backups: FileBackupStore(() async => folder),
+            levelSet: levelSet,
+          ),
           settings: await SettingsController.load(DriftSettingsStore(database)),
         ),
       );
@@ -69,6 +85,24 @@ void main() {
       expect(Theme.of(tester.element(button)).brightness, Brightness.dark);
       expect(find.text('Streak: 1 day'), findsOneWidget);
       await tester.tapOn(button);
+      expect(digitIn(cell, digit), findsOneWidget);
+      await tester.tapOn(find.byType(BackButton));
+      await tester.tapOn(find.byTooltip('Settings'));
+      await tester.pressText('Export progress');
+    });
+
+    // The first import on a new device has nothing to back up.
+    files.chosen = files.saved.values.single;
+    await session(device: 'other', () async {
+      expect(find.text('Play level 1'), findsOneWidget);
+      await tester.tapOn(find.byTooltip('Settings'));
+      await tester.pressText('Import progress');
+      await tester.pressText('Merge');
+    });
+
+    await session(device: 'other', () async {
+      expect(find.text('Streak: 1 day'), findsOneWidget);
+      await tester.pressText('Continue level 2');
       expect(digitIn(cell, digit), findsOneWidget);
     });
   });
